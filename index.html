@@ -45,6 +45,14 @@ body.fullscreen-mode .stage:before,body.fullscreen-mode .stage:after{display:blo
  body.fullscreen-mode .nav{width:100%;justify-content:space-between}
  body.fullscreen-mode .navbtn{min-width:0;flex:1;padding:10px 12px;font-size:16px}
 }
+
+/* Mobile fullscreen content: top anchored stack, stable position between reveal phases */
+@media(max-width:760px){
+ body.fullscreen-mode .content{justify-content:flex-start!important;align-items:stretch!important;gap:0!important}
+ body.fullscreen-mode .question{flex:none!important;align-self:stretch!important}
+ body.fullscreen-mode .options{flex:none!important;align-self:stretch!important}
+ body.fullscreen-mode .explanation{flex:none!important;align-self:stretch!important}
+}
 </style></head><body><div class="app"><div class="top"><div class="brand"><div class="logo">✦</div><div>ज्ञान क्विज़<small>MCQ Video Presentation</small></div></div><div class="tools"><select class="format-select" id="formatSelect" onchange="setFormat(this.value)"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option></select><button class="tool" onclick="toggleFullscreen()">⛶ Fullscreen</button><button class="tool" onclick="restart()">↻ Restart</button></div></div>
 <div class="stage" id="stage"><div class="headrow"><div class="qbadge" id="qbadge">प्रश्न</div><div class="phase" id="phase"></div></div><div class="progress"><i id="progress"></i></div><div class="content"><h1 class="question" id="question"></h1><div class="options" id="options"></div><div class="explanation" id="explanation"></div></div><div class="foot"><div class="hint" id="hint">Space / → आगे · ← पीछे</div><div class="nav"><button class="navbtn" id="prev" onclick="back()">← Prev</button><button class="navbtn next" id="next" onclick="advance()">Next →</button></div></div><div class="toast" id="toast"></div></div></div>
 <script>
