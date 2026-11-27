@@ -17,12 +17,12 @@ body.fullscreen-mode .stage.portrait{width:min(100vw,56.25dvh)!important;height:
 /* Crop the ambient decorative glow to the actual canvas, so no bars appear outside it */
 body.fullscreen-mode .stage:before,body.fullscreen-mode .stage:after{display:block}
 /* Smooth left-to-right ink/wipe reveal */
-@keyframes wipeIn{0%{clip-path:inset(0 100% 0 0);opacity:.15;filter:blur(2px)}100%{clip-path:inset(0 0 0 0);opacity:1;filter:blur(0)}}
-@keyframes optionWipe{0%{clip-path:inset(0 100% 0 0);opacity:.1;transform:translateX(-14px)}100%{clip-path:inset(0 0 0 0);opacity:1;transform:translateX(0)}}
-.reveal{animation:wipeIn .72s cubic-bezier(.22,.75,.2,1) both!important}
-.option.reveal{animation:optionWipe .68s cubic-bezier(.22,.75,.2,1) both!important}
-.correct.reveal{animation:wipeIn .65s cubic-bezier(.22,.75,.2,1) both!important}
-.explanation.reveal{animation:wipeIn .72s cubic-bezier(.22,.75,.2,1) both!important}
+@keyframes reveal{0%{opacity:0;transform:translateY(25px) scale(.985);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+
+.reveal{animation:reveal .5s cubic-bezier(.2,.8,.2,1) both!important}
+.option.reveal{animation:reveal .45s ease both!important}
+.correct.reveal{animation:reveal .5s ease both!important}
+.explanation.reveal{animation:reveal .55s ease both!important}
 
 </style></head><body><div class="app"><div class="top"><div class="brand"><div class="logo">✦</div><div>ज्ञान क्विज़<small>MCQ Video Presentation</small></div></div><div class="tools"><select class="format-select" id="formatSelect" onchange="setFormat(this.value)"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option></select><button class="tool" onclick="toggleFullscreen()">⛶ Fullscreen</button><button class="tool" onclick="restart()">↻ Restart</button></div></div>
 <div class="stage" id="stage"><div class="headrow"><div class="qbadge" id="qbadge">प्रश्न</div><div class="phase" id="phase"></div></div><div class="progress"><i id="progress"></i></div><div class="content"><h1 class="question" id="question"></h1><div class="options" id="options"></div><div class="explanation" id="explanation"></div></div><div class="foot"><div class="hint" id="hint">Space / → आगे · ← पीछे</div><div class="nav"><button class="navbtn" id="prev" onclick="back()">← Prev</button><button class="navbtn next" id="next" onclick="advance()">Next →</button></div></div><div class="toast" id="toast"></div></div></div>
