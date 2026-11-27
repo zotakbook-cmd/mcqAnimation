@@ -6,6 +6,24 @@
 /* Animate only the newly revealed layer. Persistent content does not replay. */
 @keyframes reveal{0%{opacity:0;transform:translateY(25px) scale(.985);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}.reveal{animation:reveal .5s cubic-bezier(.2,.8,.2,1) both}.option.reveal{animation:reveal .45s ease both}.correct.reveal{animation:reveal .5s ease both}.explanation.reveal{animation:reveal .55s ease both}
 @media(max-width:760px){body{padding:8px}.top{margin:3px}.brand{font-size:19px}.brand small{display:none}.tool{padding:8px 10px;font-size:13px}.stage{aspect-ratio:auto;min-height:calc(100vh - 90px);border-radius:21px;padding:22px 18px}.progress{margin:15px 0 20px}.question{font-size:31px}.options{grid-template-columns:1fr;gap:10px}.option{padding:13px 14px;font-size:20px}.letter{width:37px;height:37px}.explanation{max-height:43%;padding:15px 17px}.foot{margin-top:18px;align-items:flex-end}.hint{font-size:12px;max-width:42%}.navbtn{min-width:92px;padding:11px 13px;font-size:16px}.phase{font-size:13px}}
+
+/* v2: strict 16:9 / 9:16 canvas fitting in fullscreen; no viewport letterbox stripes */
+html,body{width:100%;height:100%;min-height:100%;margin:0}
+body{overflow:hidden}
+body.fullscreen-mode{padding:0!important;margin:0!important;background:#08101f!important;display:flex;align-items:center;justify-content:center}
+body.fullscreen-mode .app{width:100vw!important;height:100dvh!important;max-width:none!important;display:flex;align-items:center;justify-content:center}
+body.fullscreen-mode .stage{flex:none!important;min-height:0!important;height:auto!important;width:min(100vw,177.7778dvh)!important;aspect-ratio:16/9!important;max-width:100vw;max-height:100dvh;padding:clamp(20px,3.5vw,58px);border:0;border-radius:0;box-shadow:none}
+body.fullscreen-mode .stage.portrait{width:min(100vw,56.25dvh)!important;height:auto!important;aspect-ratio:9/16!important;max-width:100vw;max-height:100dvh;padding:clamp(14px,2.5vh,38px)}
+/* Crop the ambient decorative glow to the actual canvas, so no bars appear outside it */
+body.fullscreen-mode .stage:before,body.fullscreen-mode .stage:after{display:block}
+/* Smooth left-to-right ink/wipe reveal */
+@keyframes wipeIn{0%{clip-path:inset(0 100% 0 0);opacity:.15;filter:blur(2px)}100%{clip-path:inset(0 0 0 0);opacity:1;filter:blur(0)}}
+@keyframes optionWipe{0%{clip-path:inset(0 100% 0 0);opacity:.1;transform:translateX(-14px)}100%{clip-path:inset(0 0 0 0);opacity:1;transform:translateX(0)}}
+.reveal{animation:wipeIn .72s cubic-bezier(.22,.75,.2,1) both!important}
+.option.reveal{animation:optionWipe .68s cubic-bezier(.22,.75,.2,1) both!important}
+.correct.reveal{animation:wipeIn .65s cubic-bezier(.22,.75,.2,1) both!important}
+.explanation.reveal{animation:wipeIn .72s cubic-bezier(.22,.75,.2,1) both!important}
+
 </style></head><body><div class="app"><div class="top"><div class="brand"><div class="logo">✦</div><div>ज्ञान क्विज़<small>MCQ Video Presentation</small></div></div><div class="tools"><select class="format-select" id="formatSelect" onchange="setFormat(this.value)"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option></select><button class="tool" onclick="toggleFullscreen()">⛶ Fullscreen</button><button class="tool" onclick="restart()">↻ Restart</button></div></div>
 <div class="stage" id="stage"><div class="headrow"><div class="qbadge" id="qbadge">प्रश्न</div><div class="phase" id="phase"></div></div><div class="progress"><i id="progress"></i></div><div class="content"><h1 class="question" id="question"></h1><div class="options" id="options"></div><div class="explanation" id="explanation"></div></div><div class="foot"><div class="hint" id="hint">Space / → आगे · ← पीछे</div><div class="nav"><button class="navbtn" id="prev" onclick="back()">← Prev</button><button class="navbtn next" id="next" onclick="advance()">Next →</button></div></div><div class="toast" id="toast"></div></div></div>
 <script>
@@ -16,7 +34,7 @@ function reveal(el){el.classList.remove('reveal');void el.offsetWidth;el.classLi
 function setFormat(v){layout=v;document.querySelector('.stage').classList.toggle('portrait',v==='portrait');document.querySelector('.app').classList.toggle('portrait-mode',v==='portrait');document.querySelector('.app').classList.toggle('landscape-mode',v==='landscape');document.getElementById('formatSelect').value=v;}
 function render(){if(!data.length)return;setFormat(layout);let x=data[qi];$('qbadge').textContent='प्रश्न '+x.n;$('phase').textContent=['प्रश्न','विकल्प','सही उत्तर','व्याख्या'][phase]+' · '+(phase+1)+' / 4';$('progress').style.width=((qi*4+phase+1)/(data.length*4)*100)+'%';$('question').innerHTML=fmt(x.q);$('question').classList.remove('reveal');if(phase===0)reveal($('question'));
 let opts=$('options');if(phase>=1&&opts.dataset.q!==String(qi)){opts.innerHTML='';x.o.forEach((v,i)=>{let el=document.createElement('div');el.className='option';el.dataset.index=i;el.innerHTML='<span class="letter">'+letters[i]+'</span><span>'+fmt(v)+'</span>';opts.appendChild(el)});opts.dataset.q=String(qi)}else if(phase===0){opts.innerHTML='';opts.dataset.q=''}
-let optionEls=opts.querySelectorAll('.option');optionEls.forEach(el=>{el.classList.remove('correct','visible','reveal');if(phase>=1)el.classList.add('visible');if(phase>=2&&Number(el.dataset.index)===x.a)el.classList.add('correct')});if(phase===1)optionEls.forEach((el,i)=>{setTimeout(()=>reveal(el),i*90)});if(phase===2){let correct=opts.querySelector('.option.correct');if(correct)reveal(correct)}
+let optionEls=opts.querySelectorAll('.option');optionEls.forEach(el=>{el.classList.remove('correct','visible','reveal');if(phase>=1)el.classList.add('visible');if(phase>=2&&Number(el.dataset.index)===x.a)el.classList.add('correct')});if(phase===1)optionEls.forEach((el,i)=>{setTimeout(()=>reveal(el),i*320)});if(phase===2){let correct=opts.querySelector('.option.correct');if(correct)reveal(correct)}
 let ex=$('explanation');ex.innerHTML='';ex.classList.remove('visible','reveal');if(phase>=3){ex.innerHTML=fmt(x.e);ex.classList.add('visible');reveal(ex)}$('prev').disabled=qi===0&&phase===0;$('next').textContent=phase===3?(qi===data.length-1?'समाप्त ✓':'अगला प्रश्न →'):'Next →';$('hint').textContent=phase===3?'प्रश्न पूरा · Next से अगला प्रश्न':'Space / → आगे · ← पीछे';$('stage').dataset.phase=phase}
 function advance(){if(phase<3){phase++;render()}else if(qi<data.length-1){qi++;phase=0;render()}else toast('सभी प्रश्न पूरे हो गए! Restart से फिर शुरू करें।')}
 function back(){if(phase>0){phase--;render()}else if(qi>0){qi--;phase=3;render()}}
